@@ -1,0 +1,11 @@
+#container-principal {
+  border: 1px solid #ccc;         /* borda cinza clara */
+  border-radius: 8px;             /* bordas arredondadas */
+  width: 80%;                     /* largura inicial - você pode ajustar */
+  max-width: 1200px;              /* limite máximo */
+  min-width: 800px;               /* limite mínimo */
+  padding: 20px;                   /* espaço interno */
+  margin: 1px auto;               /* centraliza na tela */
+  background: #fff;                /* fundo branco */
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1); /* leve sombra */
+}

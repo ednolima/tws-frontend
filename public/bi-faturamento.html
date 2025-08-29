@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BI – Faturamento (protótipo)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root{
+      --bg:#f6f7fb; --card:#fff; --text:#0f172a; --muted:#64748b; --border:#e5e7eb;
+      --up:#10b981; --down:#ef4444; --neutral:#64748b;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);font:14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial}
+    .wrap{max-width:980px;margin:32px auto;padding:0 16px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+    .header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:center}
+    .header h1{margin:0;font-size:18px;color:var(--text);font-weight:700}
+    .form{display:grid;grid-template-columns:1fr 200px 200px;gap:14px;padding:16px 20px}
+    .form label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;letter-spacing:.2px}
+    .form input[type="text"]{width:100%;height:40px;border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:14px}
+    .form input[type="text"]:focus{outline:none;border-color:#94a3b8;box-shadow:0 0 0 3px rgba(148,163,184,.25)}
+    .chart-wrap{padding:10px 20px 4px 20px}
+    .summary{display:flex;gap:16px;padding:16px 20px 20px 20px;align-items:center;flex-wrap:wrap}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-weight:700;font-size:12px;color:#fff}
+    .pill.up{background:var(--up)} .pill.down{background:var(--down)} .pill.flat{background:var(--neutral)}
+    .muted{color:var(--muted)}
+    .kpi{display:flex;flex-direction:column;gap:2px}
+    .kpi .label{font-size:12px;color:var(--muted)}
+    .kpi .value{font-weight:700;color:var(--text)}
+    @media (max-width:720px){ .form{grid-template-columns:1fr 1fr; } .form>*:first-child{grid-column:1/-1} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="header">
+        <h1 id="titulo-view">Faturamento</h1>
+      </div>
+
+      <div class="form">
+        <div>
+          <label>Título</label>
+          <input id="titulo" type="text" value="Faturamento" />
+        </div>
+        <div>
+          <label>Mês anterior</label>
+          <input id="mesAnterior" type="text" inputmode="numeric" placeholder="0,00" value="12.500,00" />
+        </div>
+        <div>
+          <label>Mês atual</label>
+          <input id="mesAtual" type="text" inputmode="numeric" placeholder="0,00" value="14.200,00" />
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <canvas id="barChart" height="120"></canvas>
+      </div>
+
+      <div class="summary">
+        <div class="kpi">
+          <span class="label">Diferença (R$)</span>
+          <span class="value" id="dif-abs">—</span>
+        </div>
+        <div class="kpi">
+          <span class="label">Variação %</span>
+          <span id="pill" class="pill flat">0,00%</span>
+        </div>
+        <div class="muted" id="nota"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ======= Helpers de moeda BR =======
+    const toCents = (str) => {
+      // Mantém só dígitos e converte para centavos
+      const digits = (str || "").replace(/\D/g, "");
+      return digits ? parseInt(digits, 10) : 0;
+    };
+    const centsToBR = (cents) => {
+      const v = (cents / 100);
+      return v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+    const maskInputBR = (el) => {
+      const cents = toCents(el.value);
+      el.value = centsToBR(cents);
+      return cents;
+    };
+    const brTextToNumber = (text) => {
+      // "12.345,67" -> 12345.67
+      const s = (text || "").replace(/\./g, "").replace(",", ".");
+      const n = parseFloat(s);
+      return isNaN(n) ? 0 : n;
+    };
+
+    // ======= DOM =======
+    const titulo = document.getElementById("titulo");
+    const tituloView = document.getElementById("titulo-view");
+    const mesAnterior = document.getElementById("mesAnterior");
+    const mesAtual = document.getElementById("mesAtual");
+    const difAbs = document.getElementById("dif-abs");
+    const pill = document.getElementById("pill");
+    const nota = document.getElementById("nota");
+
+    // Aplica máscara inicial
+    [mesAnterior, mesAtual].forEach(maskInputBR);
+
+    // ======= Chart =======
+    const ctx = document.getElementById("barChart");
+    const chart = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: ["Mês anterior", "Mês atual"],
+        datasets: [{
+          label: "Faturamento (R$)",
+          data: [0, 0],
+          borderWidth: 1,
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => "R$ " + ctx.parsed.y.toLocaleString("pt-BR", {minimumFractionDigits:2})
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: (v) => "R$ " + Number(v).toLocaleString("pt-BR")
+            },
+            grid: { color: "rgba(148,163,184,.25)" }
+          },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+
+    function atualizar() {
+      // Título
+      tituloView.textContent = titulo.value.trim() || "Faturamento";
+
+      // Valores (em reais)
+      const prev = brTextToNumber(mesAnterior.value);
+      const curr = brTextToNumber(mesAtual.value);
+
+      // Atualiza gráfico
+      chart.data.datasets[0].data = [prev, curr];
+      chart.update();
+
+      // KPI de diferença
+      const delta = curr - prev;
+      difAbs.textContent = "R$ " + Math.abs(delta).toLocaleString("pt-BR", {minimumFractionDigits:2});
+
+      // KPI de % (com borda de casos)
+      let pctText = "0,00%";
+      let cls = "flat";
+      let info = "";
+
+      if (prev === 0 && curr === 0) {
+        pctText = "0,00%";
+        cls = "flat";
+        info = "(sem variação)";
+      } else if (prev === 0 && curr > 0) {
+        pctText = "∞";
+        cls = "up";
+        info = "crescimento a partir de base zero";
+      } else if (prev > 0) {
+        const pct = (delta / prev) * 100;
+        pctText = (pct >= 0 ? "▲ " : "▼ ") + Math.abs(pct).toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2}) + "%";
+        cls = pct > 0 ? "up" : (pct < 0 ? "down" : "flat");
+        info = pct > 0 ? "alta vs mês anterior" : (pct < 0 ? "queda vs mês anterior" : "estável vs mês anterior");
+      }
+
+      pill.className = "pill " + cls;
+      pill.textContent = pctText;
+      nota.textContent = info;
+    }
+
+    // Eventos
+    titulo.addEventListener("input", atualizar);
+    [mesAnterior, mesAtual].forEach(el => {
+      el.addEventListener("input", () => { maskInputBR(el); atualizar(); });
+      el.addEventListener("blur",  () => { maskInputBR(el); atualizar(); });
+      el.addEventListener("paste", () => setTimeout(() => { maskInputBR(el); atualizar(); }, 0));
+    });
+
+    // Primeira render
+    atualizar();
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+input.form-control-sm,
+select.form-select-sm,
+textarea.form-control {
+  height: 32px !important;
+  padding: 4px 8px !important;
+  font-size: 0.88rem;
+}
+
+textarea.form-control {
+  min-height: 80px;
+}
+
+.form-label {
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+
+.row .col-2,
+.row .col-3,
+.row .col-4,
+.row .col-5,
+.row .col-6,
+.row .col-7,
+.row .col-8,
+.row .col-9,
+.row .col-md-4 {
+  margin-bottom: 12px;
+}
+
+.input-group .form-control-sm,
+.input-group .btn-sm {
+  height: 32px !important;
+}
+
+button.btn-sm,
+button.btn {
+  font-size: 0.85rem;
+  padding: 6px 12px;
+}
+
+.card {
+  margin-bottom: 20px;
+}

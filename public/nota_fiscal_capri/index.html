@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TWS TECNOLOGIA - EMISSÃO NOTA FISCAL DO MILHÃO</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f7f7f7;
+      margin: 0;
+      padding: 8px;
+      max-width: 960px;
+      margin-inline: auto;
+      font-size: 12px;
+    }
+
+    header.banner {
+      background: linear-gradient(to right, #667eea, #764ba2);
+      padding: 10px;
+      border-radius: 8px;
+      color: white;
+      margin-bottom: 10px;
+    }
+
+    .banner-content {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon {
+      font-size: 20px;
+    }
+
+    .titulo {
+      font-size: 14px;
+      font-weight: bold;
+      margin: 0;
+    }
+
+    .subtitulo {
+      font-size: 10px;
+      margin: 0;
+    }
+
+    section.bloco {
+      background: white;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+    }
+
+    section.bloco h2 {
+      font-size: 12px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 4px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 2px;
+      font-size: 11px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 4px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    textarea#campoResumo {
+      height: 80px;
+      resize: vertical;
+    }
+
+    .linha {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .col-pagto {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .retencao-grid-final {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .retencao-bloco {
+      background-color: #f5f5f5;
+      padding: 6px;
+      border-radius: 6px;
+      width: 160px;
+    }
+
+    .retencao-bloco label {
+      text-align: center;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .retencao-dupla {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .retencao-dupla input[type="number"] {
+      width: 60px;
+      text-align: right;
+    }
+
+    .retencao-dupla input[type="text"] {
+      flex: 1;
+      text-align: right;
+    }
+
+    button {
+      padding: 5px 10px;
+      font-size: 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .btn-calcular {
+      background-color: #fb8524;
+      color: white;
+    }
+
+    .resultados p {
+      margin: 2px 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="banner">
+    <div class="banner-content">
+      <span class="icon">📄</span>
+      <div>
+        <h1 class="titulo">TWS TECNOLOGIA</h1>
+        <p class="subtitulo">NOTA FISCAL CAPRI</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="bloco">
+    <h2>DADOS DA NOTA</h2>
+    <label for="descricao">DESCRIÇÃO DOS SERVIÇOS</label>
+    <textarea id="descricao" rows="5" placeholder=""></textarea>
+    <label for="valorServico">VALOR DOS SERVIÇOS (R$)</label>
+    <input type="text" id="valorServico" placeholder="" oninput="mascararMoeda(this)">
+  </section>
+
+  <section class="bloco">
+   <div style="display: flex; align-items: center; gap: 50px; margin-bottom: 10px;">
+  <h2 style="margin: 50;">RETENÇÕES NA FONTE</h2>
+  <button class="btn-calcular" onclick="calcularRetencoes()">CALCULAR RETENÇÕES</button>
+</div>
+
+
+    <div class="retencao-grid-final">
+      <div class="retencao-bloco">
+        <label>PIS</label>
+        <div class="retencao-dupla">
+          <input type="number" id="aliqPis" value="0.65" step="0.01">
+          <input type="text" id="valorPis" readonly placeholder="R$ 0,00">
+        </div>
+      </div>
+      <div class="retencao-bloco">
+        <label>COFINS</label>
+        <div class="retencao-dupla">
+          <input type="number" id="aliqCofins" value="3.00" step="0.01">
+          <input type="text" id="valorCofins" readonly placeholder="R$ 0,00">
+        </div>
+      </div>
+      <div class="retencao-bloco">
+        <label>CSLL</label>
+        <div class="retencao-dupla">
+          <input type="number" id="aliqCsll" value="1.00" step="0.01">
+          <input type="text" id="valorCsll" readonly placeholder="R$ 0,00">
+        </div>
+      </div>
+      <div class="retencao-bloco">
+        <label>IRRF</label>
+        <div class="retencao-dupla">
+          <input type="number" id="aliqIrrf" value="1.50" step="0.01">
+          <input type="text" id="valorIrrf" readonly placeholder="R$ 0,00">
+        </div>
+      </div>
+    </div>
+        <div class="resultados" style="display: flex; gap: 80px; flex-wrap: wrap; margin-top: 12px;">
+  <p><strong>TOTAL DAS RETENÇÕES:</strong> <span id="totalRetencao">R$ 0,00</span></p>
+  <p><strong>VALOR LÍQUIDO A RECEBER:</strong> <span id="valorLiquido">R$ 0,00</span></p>
+</div>
+
+
+  </section>
+
+  <section class="bloco">
+    <h2>DADOS DE PAGAMENTO</h2>
+    <div class="linha">
+      <div class="col-pagto"><label for="codigoBanco">CÓDIGO</label><input type="text" id="codigoBanco" placeholder="" oninput="buscarBanco()"></div>
+      <div class="col-pagto"><label for="nomeBanco">BANCO</label><input type="text" id="nomeBanco" placeholder=""></div>
+      <div class="col-pagto"><label for="agencia">AGÊNCIA</label><input type="text" id="agencia" placeholder=""></div>
+      <div class="col-pagto"><label for="conta">CONTA</label><input type="text" id="conta" placeholder=""></div>
+      <div class="col-pagto"><label for="pix">PIX</label><input type="text" id="pix" placeholder=""></div>
+      <div class="col-pagto"><label for="nomeTitular">NOME</label><input type="text" id="nomeTitular" placeholder=""></div>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <h2>RESUMO FINAL PARA COPIAR NA NOTA</h2>
+    <button class="btn-calcular" onclick="gerarResumo()">GERAR DADOS DA NOTA</button>
+    <textarea id="campoResumo" placeholder="Dados formatados aparecerão aqui..." readonly style="height: 200px;"></textarea>
+    <button class="btn-calcular" onclick="copiarResumo()">COPIAR DADOS</button>
+  </section>
+
+  <script>
+    function mascararMoeda(input) {
+      let valor = input.value.replace(/\D/g, '');
+      valor = (parseInt(valor, 10) / 100).toFixed(2);
+      valor = valor.replace('.', ',');
+      valor = valor.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      input.value = `R$ ${valor}`;
+    }
+
+    function limparMascaraMoeda(valorComMascara) {
+      return parseFloat(valorComMascara.replace(/[^\d]+/g, '')) / 100;
+    }
+
+    function formatar(valor) {
+      return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function calcularRetencoes() {
+      const valorBruto = limparMascaraMoeda(document.getElementById("valorServico").value || "0");
+      const aliqPis = parseFloat(document.getElementById("aliqPis").value) / 100;
+      const aliqCofins = parseFloat(document.getElementById("aliqCofins").value) / 100;
+      const aliqCsll = parseFloat(document.getElementById("aliqCsll").value) / 100;
+      const aliqIrrf = parseFloat(document.getElementById("aliqIrrf").value) / 100;
+      const pis = valorBruto * aliqPis;
+      const cofins = valorBruto * aliqCofins;
+      const csll = valorBruto * aliqCsll;
+      const irrf = valorBruto * aliqIrrf;
+      const totalRet = pis + cofins + csll + irrf;
+      const liquido = valorBruto - totalRet;
+      document.getElementById("valorPis").value = formatar(pis);
+      document.getElementById("valorCofins").value = formatar(cofins);
+      document.getElementById("valorCsll").value = formatar(csll);
+      document.getElementById("valorIrrf").value = formatar(irrf);
+      document.getElementById("totalRetencao").textContent = formatar(totalRet);
+      document.getElementById("valorLiquido").textContent = formatar(liquido);
+    }
+
+function gerarResumo() {
+  const descricao = document.getElementById("descricao").value;
+  const valorNota = document.getElementById("valorServico").value;
+  const aliqPis = document.getElementById("aliqPis").value;
+  const aliqCofins = document.getElementById("aliqCofins").value;
+  const aliqCsll = document.getElementById("aliqCsll").value;
+  const aliqIrrf = document.getElementById("aliqIrrf").value;
+  const pis = document.getElementById("valorPis").value;
+  const cofins = document.getElementById("valorCofins").value;
+  const csll = document.getElementById("valorCsll").value;
+  const irrf = document.getElementById("valorIrrf").value;
+  const totalRet = document.getElementById("totalRetencao").textContent;
+  const valorLiquido = document.getElementById("valorLiquido").textContent;
+  const codigoBanco = document.getElementById("codigoBanco").value;
+  const nomeBanco = document.getElementById("nomeBanco").value;
+  const agencia = document.getElementById("agencia").value;
+  const conta = document.getElementById("conta").value;
+  const pix = document.getElementById("pix").value;
+  const nome = document.getElementById("nomeTitular").value;
+
+  function linha(label, aliq, valor) {
+    const l = `${label} (${aliq.padEnd(4)}%)`;
+    return l.padEnd(18) + valor.padStart(12);
+  }
+
+  const texto = `
+DESCRIÇÃO DOS SERVIÇOS:
+${descricao}
+
+VALOR DOS SERVIÇOS: ${valorNota}
+
+RETENÇÕES NA FONTE:
+${linha("PIS", aliqPis, pis)}
+${linha("COFINS", aliqCofins, cofins)}
+${linha("CSLL", aliqCsll, csll)}
+${linha("IRRF", aliqIrrf, irrf)}
+
+TOTAL DAS RETENÇÕES:   ${totalRet}
+VALOR LÍQUIDO A RECEBER: ${valorLiquido}
+
+DADOS DE PAGAMENTO:
+BANCO: ${codigoBanco} - ${nomeBanco}
+AGÊNCIA: ${agencia}
+CONTA: ${conta}
+PIX: ${pix}
+NOME: ${nome}
+  `.trim();
+
+  document.getElementById("campoResumo").value = texto;
+}
+
+
+    function copiarResumo() {
+  const campo = document.getElementById("campoResumo");
+  campo.select();
+  campo.setSelectionRange(0, 99999); // Para mobile
+
+  try {
+    // Primeiro tenta usar a API moderna
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(campo.value)
+        .then(() => alert("Resumo copiado com sucesso!"))
+        .catch(() => {
+          // Se falhar, usa o método antigo
+          document.execCommand("copy");
+          alert("Resumo copiado (método alternativo).");
+        });
+    } else {
+      // Método tradicional
+      document.execCommand("copy");
+      alert("Resumo copiado.");
+    }
+  } catch (err) {
+    document.execCommand("copy");
+    alert("Resumo copiado.");
+  }
+}
+
+
+    function buscarBanco() {
+      const codigo = document.getElementById("codigoBanco").value.trim();
+      const nomeBanco = document.getElementById("nomeBanco");
+      const bancos = {
+        "001": "BANCO DO BRASIL",
+        "033": "SANTANDER",
+        "104": "CAIXA ECONÔMICA FEDERAL",
+        "237": "BRADESCO",
+        "341": "ITAÚ",
+        "260": "NU BANK",
+        "290": "C6 BANK",
+        "380": "PAGBANK",
+        "077": "BANCO INTER",
+        "748": "SICREDI",
+        "756": "SICOOB"
+      };
+      nomeBanco.value = bancos[codigo] || "";
+    }
+  </script>
+</body>
+</html>

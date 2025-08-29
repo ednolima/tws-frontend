@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TWS Tecnologia - Unificador e Conversor PDF</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .file-item {
+            transition: all 0.3s ease;
+        }
+        .file-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .sortable-ghost {
+            opacity: 0.4;
+        }
+        .drag-over {
+            border-color: #667eea;
+            background-color: #f8faff;
+        }
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="gradient-bg rounded-lg p-6 text-white shadow-lg">
+                <h1 class="text-3xl font-bold mb-2">
+                    <i class="fas fa-file-pdf mr-3"></i>
+                    TWS Tecnologia
+                </h1>
+                <p class="text-lg opacity-90">Unificador e Conversor PDF</p>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <!-- File Upload Area -->
+            <div id="dropZone" class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center mb-6 transition-all duration-300 hover:border-blue-400 hover:bg-blue-50">
+                <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-4"></i>
+                <p class="text-lg font-semibold text-gray-600 mb-2">Arraste seus arquivos PDF aqui</p>
+                <p class="text-sm text-gray-500 mb-4">ou clique para selecionar</p>
+                <input type="file" id="fileInput" multiple accept=".pdf" class="hidden">
+                <button onclick="document.getElementById('fileInput').click()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold transition-colors">
+                    <i class="fas fa-folder-open mr-2"></i>
+                    Selecionar Arquivos
+                </button>
+            </div>
+
+            <!-- File List -->
+            <div id="fileListContainer" class="hidden mb-6">
+                <h3 class="text-lg font-semibold mb-4 text-gray-700">
+                    <i class="fas fa-list mr-2"></i>
+                    Arquivos Selecionados (arraste para reordenar)
+                </h3>
+                <div id="fileList" class="space-y-3"></div>
+            </div>
+
+            <!-- Options -->
+            <div id="optionsContainer" class="hidden mb-6">
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h3 class="text-lg font-semibold mb-3 text-gray-700">
+                        <i class="fas fa-cog mr-2"></i>
+                        Opções de Conversão
+                    </h3>
+                    <div class="flex items-center space-x-4">
+                        <label class="flex items-center">
+                            <input type="checkbox" id="convertToPdfA" class="rounded text-blue-500 focus:ring-blue-400">
+                            <span class="ml-2 text-gray-700">Converter para PDF/A</span>
+                        </label>
+                        <div class="text-sm text-gray-500">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            PDF/A é ideal para arquivamento de longo prazo
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div id="actionButtons" class="hidden flex space-x-4">
+                <button id="mergeBtn" class="flex-1 bg-green-500 hover:bg-green-600 text-white py-3 px-6 rounded-lg font-semibold transition-colors">
+                    <i class="fas fa-compress-arrows-alt mr-2"></i>
+                    Unificar PDFs
+                </button>
+                <button id="clearBtn" class="bg-gray-500 hover:bg-gray-600 text-white py-3 px-6 rounded-lg font-semibold transition-colors">
+                    <i class="fas fa-trash mr-2"></i>
+                    Limpar
+                </button>
+            </div>
+
+            <!-- Progress Bar -->
+            <div id="progressContainer" class="hidden mt-6">
+                <div class="bg-gray-200 rounded-full h-3 mb-2">
+                    <div id="progressBar" class="progress-bar bg-blue-500 h-3 rounded-full" style="width: 0%"></div>
+                </div>
+                <p id="progressText" class="text-sm text-gray-600 text-center">Processando...</p>
+            </div>
+
+            <!-- Result -->
+            <div id="resultContainer" class="hidden mt-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <i class="fas fa-check-circle text-green-500 text-xl mr-3"></i>
+                        <span class="text-green-700 font-semibold">PDF processado com sucesso!</span>
+                    </div>
+                    <button id="downloadBtn" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-semibold transition-colors">
+                        <i class="fas fa-download mr-2"></i>
+                        Baixar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-8 text-gray-500">
+            <p class="text-sm">
+                © 2024 TWS Tecnologia - Todos os direitos reservados
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let selectedFiles = [];
+        let mergedPdfBytes = null;
+        let sortable = null;
+
+        // DOM Elements
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileListContainer = document.getElementById('fileListContainer');
+        const fileList = document.getElementById('fileList');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const actionButtons = document.getElementById('actionButtons');
+        const mergeBtn = document.getElementById('mergeBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const resultContainer = document.getElementById('resultContainer');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const convertToPdfA = document.getElementById('convertToPdfA');
+
+        // Drag and Drop Events
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-over');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            const files = Array.from(e.dataTransfer.files).filter(file => file.type === 'application/pdf');
+            addFiles(files);
+        });
+
+        // File Input Change
+        fileInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            addFiles(files);
+        });
+
+        // Add Files Function
+        function addFiles(files) {
+            selectedFiles = [...selectedFiles, ...files];
+            updateFileList();
+            showOptions();
+        }
+
+        // Update File List
+        function updateFileList() {
+            fileList.innerHTML = '';
+            
+            selectedFiles.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item bg-white border border-gray-200 rounded-lg p-4 flex items-center justify-between shadow-sm cursor-move';
+                fileItem.dataset.index = index;
+                
+                fileItem.innerHTML = `
+                    <div class="flex items-center">
+                        <i class="fas fa-grip-vertical text-gray-400 mr-3"></i>
+                        <i class="fas fa-file-pdf text-red-500 mr-3"></i>
+                        <div>
+                            <span class="font-semibold text-gray-700">${file.name}</span>
+                            <div class="text-sm text-gray-500">${formatFileSize(file.size)}</div>
+                        </div>
+                    </div>
+                    <button onclick="removeFile(${index})" class="text-red-500 hover:text-red-700 p-2">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                
+                fileList.appendChild(fileItem);
+            });
+
+            // Initialize Sortable
+            if (sortable) {
+                sortable.destroy();
+            }
+            
+            sortable = Sortable.create(fileList, {
+                animation: 150,
+                ghostClass: 'sortable-ghost',
+                onEnd: function (evt) {
+                    const movedFile = selectedFiles.splice(evt.oldIndex, 1)[0];
+                    selectedFiles.splice(evt.newIndex, 0, movedFile);
+                    updateFileList();
+                }
+            });
+        }
+
+        // Remove File
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            updateFileList();
+            
+            if (selectedFiles.length === 0) {
+                hideOptions();
+            }
+        }
+
+        // Show Options
+        function showOptions() {
+            if (selectedFiles.length > 0) {
+                fileListContainer.classList.remove('hidden');
+                optionsContainer.classList.remove('hidden');
+                actionButtons.classList.remove('hidden');
+            }
+        }
+
+        // Hide Options
+        function hideOptions() {
+            fileListContainer.classList.add('hidden');
+            optionsContainer.classList.add('hidden');
+            actionButtons.classList.add('hidden');
+            resultContainer.classList.add('hidden');
+        }
+
+        // Format File Size
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Update Progress
+        function updateProgress(percent, text) {
+            progressBar.style.width = percent + '%';
+            progressText.textContent = text;
+        }
+
+      // Merge PDFs com conversão real PDF/A
+async function mergePDFs() {
+    if (selectedFiles.length === 0) return;
+
+    progressContainer.classList.remove('hidden');
+    resultContainer.classList.add('hidden');
+    updateProgress(0, 'Iniciando processo...');
+
+    try {
+        // Primeira parte: unificar PDFs
+        const mergedPdf = await PDFLib.PDFDocument.create();
+        
+        for (let i = 0; i < selectedFiles.length; i++) {
+            const file = selectedFiles[i];
+            updateProgress((i / selectedFiles.length) * 60, `Processando ${file.name}...`);
+            
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await PDFLib.PDFDocument.load(arrayBuffer);
+            const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+            
+            copiedPages.forEach((page) => {
+                mergedPdf.addPage(page);
+            });
+        }
+
+        updateProgress(70, 'Finalizando unificação...');
+        let pdfBytes = await mergedPdf.save();
+
+        // Segunda parte: converter para PDF/A se solicitado
+        // Segunda parte: converter para PDF/A se solicitado
+if (convertToPdfA.checked) {
+    updateProgress(80, 'Convertendo para PDF/A (padrão Junta Comercial)...');
+    
+    console.log('🔄 Enviando para conversão PDF/A...');
+    
+    // Enviar para o servidor para conversão real
+    const formData = new FormData();
+    const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+    formData.append('pdf', blob, 'documento_temp.pdf');
+    
+    console.log('📤 FormData criado, enviando requisição...');
+    
+    const response = await fetch('http://192.168.15.7:8000/api/utils/convert-pdfa/', {
+        method: 'POST',
+        body: formData
+    });
+    
+    console.log('📡 Resposta recebida:', response.status, response.statusText);
+    
+    if (response.ok) {
+        console.log('✅ Resposta OK, convertendo para arrayBuffer...');
+        pdfBytes = await response.arrayBuffer();
+        updateProgress(95, 'Conversão PDF/A concluída!');
+        console.log('✅ Conversão PDF/A realizada com sucesso!');
+    } else {
+        console.error('❌ Erro na resposta:', response.status);
+        const errorText = await response.text();
+        console.error('❌ Detalhes do erro:', errorText);
+        throw new Error('Erro na conversão PDF/A: ' + errorText);
+    }
+}
+
+        mergedPdfBytes = pdfBytes;
+        updateProgress(100, 'Concluído!');
+        
+        setTimeout(() => {
+            progressContainer.classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+        }, 1000);
+
+    } catch (error) {
+        console.error('Erro ao processar PDFs:', error);
+        updateProgress(0, 'Erro no processamento: ' + error.message);
+        setTimeout(() => {
+            progressContainer.classList.add('hidden');
+        }, 3000);
+    }
+}
+
+        // Download Result
+        function downloadResult() {
+            if (!mergedPdfBytes) return;
+
+            const blob = new Blob([mergedPdfBytes], { type: 'application/pdf' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            
+            const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+            const suffix = convertToPdfA.checked ? '_PDF-A' : '';
+            a.download = `TWS_Documento_Unificado_${timestamp}${suffix}.pdf`;
+            a.href = url;
+            a.click();
+            
+            URL.revokeObjectURL(url);
+        }
+
+        // Clear All
+        function clearAll() {
+            selectedFiles = [];
+            mergedPdfBytes = null;
+            fileInput.value = '';
+            hideOptions();
+            progressContainer.classList.add('hidden');
+        }
+
+        // Event Listeners
+        mergeBtn.addEventListener('click', mergePDFs);
+        clearBtn.addEventListener('click', clearAll);
+        downloadBtn.addEventListener('click', downloadResult);
+    </script>
+</body>
+</html>
+    <script id="html_badge_script1">
+        window.__genspark_remove_badge_link = "https://www.genspark.ai/api/html_badge/" +
+            "remove_badge?token=To%2FBnjzloZ3UfQdcSaYfDq9maEBy1y0zLP%2FCwim2LB3lBlqhxnTz8uL1jvoJ8b%2F1PgsgYZzEvsYh01FGWhkIHmsY97Zgzzoq7ViCE5EgMf%2BzQPIm3JGI19U37m9iRka%2BGFgSvDTiw4ENhDi3EDL9%2Ftvq1iAqa%2F4uEcRRh8UtwY5Jf2Drdu00i4d3tevRFgv9eJsgdlhWRiUvX4PeJUew1KrYi2Tw6bK2LgbtV5xzXfabIV2%2FW2Gd6WJlPmHMCpi9d6Z0kM44TRFEciXrv9O2xmaZoJzF3hM%2B8TwXu0%2FKJkV5XTat533mLnzbN6fq3Y7BMuETH%2BKC%2FYXGANPrE0El12zksdbpUm95eRI1LgsWDhUurKk5sAVPsgxgqIKXkzKe0IaQcos5L9vQvdN6bvKdUoxIJJyX6Z8Jd7Z6tKGmm%2BdurP1tER%2FDdLbQOjOue%2F8oiurLONu%2Fjeogv4hla0ilTB00nWylYu0NBAEYUTJd1dslS3vkwq0BmG50nn3ZrOx8EQQbaOaq2R7IcOU1bwD7mW7eUvWKmO1ovGlWIgnngiE%3D";
+        window.__genspark_locale = "pt-BR";
+        window.__genspark_token = "To/BnjzloZ3UfQdcSaYfDq9maEBy1y0zLP/Cwim2LB3lBlqhxnTz8uL1jvoJ8b/1PgsgYZzEvsYh01FGWhkIHmsY97Zgzzoq7ViCE5EgMf+zQPIm3JGI19U37m9iRka+GFgSvDTiw4ENhDi3EDL9/tvq1iAqa/4uEcRRh8UtwY5Jf2Drdu00i4d3tevRFgv9eJsgdlhWRiUvX4PeJUew1KrYi2Tw6bK2LgbtV5xzXfabIV2/W2Gd6WJlPmHMCpi9d6Z0kM44TRFEciXrv9O2xmaZoJzF3hM+8TwXu0/KJkV5XTat533mLnzbN6fq3Y7BMuETH+KC/YXGANPrE0El12zksdbpUm95eRI1LgsWDhUurKk5sAVPsgxgqIKXkzKe0IaQcos5L9vQvdN6bvKdUoxIJJyX6Z8Jd7Z6tKGmm+durP1tER/DdLbQOjOue/8oiurLONu/jeogv4hla0ilTB00nWylYu0NBAEYUTJd1dslS3vkwq0BmG50nn3ZrOx8EQQbaOaq2R7IcOU1bwD7mW7eUvWKmO1ovGlWIgnngiE=";
+    </script>
+    
+    <script id="html_notice_dialog_script" src="https://www.genspark.ai/notice_dialog.js"></script>
+    

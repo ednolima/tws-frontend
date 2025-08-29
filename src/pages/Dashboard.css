@@ -1,0 +1,685 @@
+/* Estilos principais do Dashboard */
+.dashboard-wrapper {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 60px;
+  background-color: #fb8524;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 20px;
+  gap: 25px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  z-index: 1001;
+}
+
+.sidebar-icon {
+  color: #ffedd5;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.icon-texto {
+  color: #666;
+  font-size: 18px;
+  transition: color 0.3s ease;
+}
+
+.dashboard-header {
+  height: 60px;
+  background-color: #162375;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-right: 20px;
+  padding-left: 100px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.left-content {
+  font-size: 16px;
+  color: #ffffff;
+}
+
+.right-content {
+  display: flex;
+  gap: 15px;
+  position: relative;
+}
+
+.welcome-text {
+  font-weight: 500;
+}
+
+.icon-placeholder {
+  cursor: pointer;
+  font-size: 20px;
+  padding: 8px;
+  border-radius: 50%;
+  transition: background-color 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-placeholder:hover {
+  background-color: #f3f4f6;
+}
+
+/* Estilos do dropdown */
+.dropdown-container {
+  position: relative;
+  display: inline-block;
+}
+
+@keyframes fadeInDropdown {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dropdown {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  background-color: #ffffff;
+  min-width: 180px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  z-index: 1002;
+  animation: fadeInDropdown 0.2s ease-out;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  border-radius: 6px;
+  margin: 4px;
+  font-size: 14px;
+  color: #374151;
+}
+
+.dropdown-item:hover {
+  background-color: #f3f4f6;
+}
+
+.dropdown-logout {
+  color: #ef4444;
+}
+
+.dropdown-logout:hover {
+  background-color: #fef2f2;
+}
+
+.dropdown-separator {
+  margin: 8px 0;
+  border: none;
+  border-top: 1px solid #e5e7eb;
+}
+
+.dashboard-main {
+  padding: 20px;
+}
+
+.sidebar-texto {
+  height: 100vh;
+  background-color: #f9f9f9;
+  color: #333;
+  display: flex;
+  flex-direction: column;
+  padding-top: 20px;
+  padding-left: 10px;
+  transition: width 0.3s ease;
+  position: fixed;
+  top: 0;
+  left: 60px;
+  z-index: 1000;
+}
+
+.sidebar-texto.expanded {
+  width: 180px;
+}
+
+.sidebar-texto.collapsed {
+  width: 50px;
+}
+
+.toggle-btn {
+  cursor: pointer;
+  margin-bottom: 20px;
+  padding-left: 5px;
+}
+
+.menu-item-active {
+  background-color: #fff4eb;
+  color: #fb8524;
+  font-weight: 600;
+  border-right: 4px solid #fb8524;
+  border-top-right-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  color: #333;
+}
+
+/* Estilos para o conteúdo da home */
+.home-container {
+  padding: 20px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.welcome-section {
+  margin-bottom: 30px;
+  text-align: left;
+}
+
+.welcome-title {
+  font-size: 28px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 8px;
+}
+
+.welcome-subtitle {
+  font-size: 16px;
+  color: #6b7280;
+  margin: 0;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.stat-card {
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stat-icon {
+  background-color: #f8fafc;
+  border-radius: 6px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stat-content {
+  flex: 1;
+}
+
+.stat-number {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0 0 2px 0;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0 0 2px 0;
+}
+
+.stat-change {
+  font-size: 13px;
+  color: #10b981;
+  font-weight: 500;
+}
+
+.quick-actions-section {
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+}
+
+.section-header {
+  margin-bottom: 20px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  display: flex;
+  align-items: center;
+}
+
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.quick-action-card {
+  padding: 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.quick-action-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 12px 0 8px 0;
+}
+
+.quick-action-desc {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0;
+}
+
+.quick-action-link {
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.2s ease;
+}
+
+.quick-action-link:hover {
+  text-decoration: none;
+  color: inherit;
+  transform: translateY(-2px);
+}
+
+.quick-action-link:visited {
+  color: inherit;
+}
+
+/* Cards clicáveis */
+.clickable-card {
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.clickable-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.clickable-card:active {
+  transform: translateY(0);
+}
+
+/* CSS ESPECÍFICO PARA MODAL DO DASHBOARD - SEM CONFLITOS */
+
+/* ANIMAÇÕES */
+@keyframes dashboardFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dashboardSlideInFromRight {
+  from { 
+    opacity: 0;
+    transform: translateX(100px);
+  }
+  to { 
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes dashboardSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* MODAL BASE */
+.dashboard-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding-top: 40px;
+  animation: dashboardFadeIn 0.3s ease-out;
+}
+
+.dashboard-modal-content {
+  width: 85vw;
+  height: calc(100vh - 80px);
+  background: white;
+  border-radius: 20px 0 0 20px;
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: dashboardSlideInFromRight 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* HEADER ELEGANTE */
+.dashboard-modal-header {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  color: white;
+  padding: 24px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 20px rgba(5, 150, 105, 0.3);
+}
+
+.dashboard-modal-header h3 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.dashboard-btn-fechar {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.dashboard-btn-fechar:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: rotate(90deg);
+}
+
+/* CONTEÚDO DO MODAL */
+.dashboard-modal-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 24px;
+}
+
+/* ESTADOS DE LOADING E VAZIO */
+.dashboard-modal-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  font-size: 16px;
+  color: #6b7280;
+}
+
+.dashboard-modal-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  color: #9ca3af;
+  text-align: center;
+  font-size: 16px;
+}
+
+/* TABELA DE VENCIMENTOS */
+.dashboard-vencimentos-table {
+  flex: 1;
+  overflow-y: auto;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+}
+
+/* TABELA - GRID CORRIGIDO PARA NÃO SOBREPOR */
+.dashboard-table-header {
+  display: grid;
+  grid-template-columns: 80px 200px 250px 120px 250px;
+  gap: 16px;
+  padding: 16px 20px;
+  background: #f9fafb;
+  border-bottom: 2px solid #e5e7eb;
+  font-weight: 600;
+  font-size: 13px;
+  color: #374151;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  align-items: center;
+}
+
+.dashboard-table-row {
+  display: grid;
+  grid-template-columns: 80px 200px 250px 120px 250px;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f3f4f6;
+  transition: all 0.3s ease;
+  animation: dashboardSlideUp 0.3s ease-out;
+  align-items: center;
+}
+
+.dashboard-table-row:hover {
+  background: #f9fafb;
+}
+
+/* DIAS RESTANTES */
+.dashboard-dias-atrasado {
+  display: block;
+  font-size: 11px;
+  color: #dc2626;
+  background: #fef2f2;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.dashboard-dias-restantes {
+  display: block;
+  font-size: 11px;
+  color: #f59e0b;
+  background: #fef3c7;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+/* BOTÕES DE AÇÃO - CORRIGIDOS */
+.dashboard-acoes-buttons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.dashboard-btn-editar-arquivo {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 100px;
+  white-space: nowrap;
+}
+
+.dashboard-btn-editar-arquivo:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+}
+
+.dashboard-btn-editar-vencimento {
+  background: #10b981;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 120px;
+  white-space: nowrap;
+}
+
+.dashboard-btn-editar-vencimento:hover {
+  background: #059669;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);
+}
+
+/* SCROLLBAR PERSONALIZADA */
+.dashboard-vencimentos-table::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dashboard-vencimentos-table::-webkit-scrollbar-track {
+  background: #f1f3f4;
+  border-radius: 10px;
+}
+
+.dashboard-vencimentos-table::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #059669, #047857);
+  border-radius: 10px;
+}
+
+.dashboard-vencimentos-table::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #047857, #065f46);
+}
+
+/* RESPONSIVIDADE */
+@media (max-width: 1400px) {
+  .dashboard-modal-content {
+    width: 95vw;
+  }
+  
+  .dashboard-table-header,
+  .dashboard-table-row {
+    grid-template-columns: 70px 180px 220px 110px 220px;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .dashboard-table-header,
+  .dashboard-table-row {
+    grid-template-columns: 60px 150px 180px 100px 180px;
+    gap: 8px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-modal-content {
+    width: 100vw;
+    border-radius: 0;
+    height: 100vh;
+  }
+  
+  .dashboard-modal-body {
+    padding: 16px;
+  }
+  
+  .dashboard-modal-header {
+    padding: 20px 24px;
+  }
+  
+  .dashboard-modal-header h3 {
+    font-size: 1.2rem;
+  }
+  
+  .dashboard-vencimentos-table {
+    overflow-x: auto;
+  }
+  
+  .dashboard-table-header,
+  .dashboard-table-row {
+    grid-template-columns: 50px 120px 150px 90px 140px;
+    gap: 6px;
+    padding: 12px 16px;
+  }
+  
+  .dashboard-acoes-buttons {
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  .dashboard-btn-editar-arquivo,
+  .dashboard-btn-editar-vencimento {
+    width: 100%;
+    text-align: center;
+    padding: 8px 12px;
+    min-width: unset;
+  }
+}
+
+/* Quebra de linha só na coluna "Documento" do modal do Dashboard */
+.dashboard-vencimentos-table .dashboard-table-row > div:nth-child(3),
+.dashboard-vencimentos-table .dashboard-table-header > div:nth-child(3) {
+  min-width: 0; /* crucial para permitir quebra dentro de grid */
+}
+
+.dashboard-vencimentos-table .dashboard-table-row > div:nth-child(3) {
+  white-space: normal;     /* permite múltiplas linhas */
+  overflow-wrap: anywhere; /* quebra palavras/séries longas */
+  word-break: break-word;  /* fallback para strings sem espaços */
+}

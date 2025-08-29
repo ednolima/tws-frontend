@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ESSENCIAL'S ORDEM DE SERVIÇOS</title>
+<style>
+  :root{
+    --bg:#0b1220;
+    --panel:#111827;
+    --panel-2:#0f172a;
+    --muted:#9ca3af;
+    --text:#e5e7eb;
+    --primary:#2563eb;
+    --danger:#ef4444;
+    --border:#1f2937;
+  }
+  *{box-sizing:border-box}
+  body { background:var(--bg); color:var(--text); margin:20px; font-family: Arial, sans-serif; }
+
+  /* Cabeçalho com logo à esquerda e título centralizado */
+  header {
+    display:grid; grid-template-columns:160px 1fr 160px; align-items:center; gap:12px;
+    margin-bottom:16px;
+  }
+  h1 { margin:0; font-size:22px; letter-spacing:.5px; text-align:center; }
+
+  /* Logo editável */
+  .logo-wrap{
+    position:relative; width:160px; height:64px; border-radius:10px; overflow:hidden; cursor:pointer;
+  }
+  .logo-wrap img{ width:100%; height:100%; object-fit:contain; display:block; }
+  .logo-edit{
+    position:absolute; right:6px; top:6px; background:rgba(0,0,0,.55); color:#fff;
+    font-size:12px; padding:4px 6px; border-radius:6px; opacity:0; transition:opacity .2s ease;
+  }
+  .logo-wrap:hover .logo-edit{ opacity:1; }
+  .logo-placeholder{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    color:#9ca3af; font-size:12px; border:1px dashed var(--border); border-radius:10px;
+    background:#0b1324;
+  }
+  .logo-wrap[data-empty="0"] .logo-placeholder{ display:none; }
+  .logo-wrap[data-empty="1"] img{ display:none; }
+
+  .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 16px 0; justify-content:center; }
+  button { padding:8px 12px; border:1px solid var(--border); border-radius:10px; background:var(--panel-2); color:var(--text); cursor:pointer; }
+  button.primary { background:var(--primary); border-color:var(--primary); }
+  button.danger { background:var(--danger); border-color:var(--danger); }
+  button:disabled { opacity:.6; cursor:not-allowed; }
+
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:16px; }
+  .section-title{ font-weight:700; margin:0 0 12px 0; }
+  .field { margin-bottom:10px; }
+  .field label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; }
+  .field input, .field select, .field textarea {
+    width:100%; padding:10px; border:1px solid var(--border); border-radius:10px;
+    background:#0b1324; color:var(--text);
+  }
+  .inline { display:flex; gap:10px; }
+  .inline .field { flex:1; }
+  .actions { display:flex; gap:10px; justify-content:flex-end; margin-top:14px; }
+
+  .list { max-height:360px; overflow:auto; border:1px solid var(--border); border-radius:12px; padding:6px; background:var(--panel-2); }
+  .row { display:flex; justify-content:space-between; align-items:center; padding:8px 6px; border-bottom:1px dashed var(--border); }
+  .row:last-child{ border-bottom:none; }
+  a.link { color:#93c5fd; text-decoration:none; }
+  a.link:hover { text-decoration:underline; }
+
+  .wrap { display:flex; flex-direction:column; gap:16px; }
+
+  /* Modal base */
+  .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; padding:16px; }
+  .modal { width:min(820px, 96vw); background:var(--panel); border:1px solid var(--border);
+           border-radius:16px; padding:16px; box-shadow:0 10px 30px rgba(0,0,0,.5); }
+  .modal h3 { margin-top:0; }
+  .modal .actions { display:flex; gap:8px; justify-content:flex-end; margin-top:12px; }
+  .modal .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width: 920px){ .modal .grid2{ grid-template-columns:1fr; } }
+
+  @media print { .toolbar, .modal-backdrop { display:none !important; } }
+
+  /* Compacta a listagem de O.S. no modal: link + meta na mesma linha */
+  #lista-ordens .row { align-items: center; }
+  #lista-ordens .row > div:first-child {
+    display: flex; align-items: center; gap: 8px; min-width: 0;
+  }
+  #lista-ordens .row > div:first-child > div {
+    display: inline; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: 12px; color: #9ca3af;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER: logo à esquerda, título centralizado -->
+<header>
+  <div class="logo-wrap" id="logo-wrap" data-empty="1" title="Clique para alterar o logo">
+    <img id="logo-render" alt="Logo Essencial's" />
+    <div class="logo-edit">✎</div>
+    <div class="logo-placeholder">Adicionar logo</div>
+    <input id="logo-file-input" type="file" accept="image/*" style="display:none" />
+  </div>
+  <h1>ESSENCIAL'S ORDEM DE SERVIÇOS</h1>
+  <div></div>
+</header>
+
+<div class="toolbar">
+  <button id="btn-cliente">Incluir Cliente</button>
+  <button id="btn-servico">Incluir Serviço</button>
+  <button id="btn-responsavel">Incluir Responsável</button>
+  <button id="btn-listar">Listar Ordens</button>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <h3 class="section-title">Cadastro Rápido</h3>
+    <div class="inline">
+      <div class="field">
+        <label>Cliente *</label>
+        <select id="sel-cliente"></select>
+      </div>
+      <div class="field">
+        <label>Serviço *</label>
+        <select id="sel-servico" onchange="preencheValorUnit()"></select>
+      </div>
+    </div>
+
+    <div class="inline">
+      <div class="field">
+        <label>Valor Unitário (R$)</label>
+        <input id="valor-unit" type="number" step="0.01" />
+      </div>
+      <div class="field">
+        <label>Quantidade</label>
+        <input id="quantidade" type="number" step="1" value="1" oninput="calcTotal()"/>
+      </div>
+      <div class="field">
+        <label>Total (R$)</label>
+        <input id="valor-total" type="number" step="0.01" readonly />
+      </div>
+    </div>
+
+    <div class="inline">
+      <div class="field">
+        <label>Responsável *</label>
+        <select id="sel-responsavel"></select>
+      </div>
+      <div class="field">
+        <label>Data</label>
+        <input id="data-os" type="date" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Descrição (texto livre)</label>
+      <textarea id="descricao" rows="4" placeholder="Observações, detalhes do serviço, etc."></textarea>
+      <div class="actions">
+        <button id="btn-gravar-mais">Gravar + Adicionar Mais</button>
+        <button id="btn-gravar" class="primary">Gravar O.S.</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL GENÉRICO -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" id="modal">
+    <h3 id="modal-title">Modal</h3>
+    <div id="modal-body"></div>
+    <div class="actions">
+      <button id="modal-cancel">Fechar</button>
+      <button id="modal-ok" class="primary">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let ORDENS_CACHE = [];
+
+const $ = (id) => document.getElementById(id);
+function money(v){ return (Math.round((v ?? 0) * 100)/100).toFixed(2); }
+
+async function loadAll() {
+  await Promise.all([loadClientes(), loadServicos(), loadResponsaveis(), loadLogo(), loadOrdens()]);
+  const today = new Date().toISOString().slice(0,10);
+  $("data-os").value = today;
+  calcTotal();
+  setupLogoEditing();
+}
+
+async function loadLogo(){
+  const r = await fetch("/api/settings/logo");
+  if(!r.ok) return;
+  const {url} = await r.json();
+  const wrap = $("logo-wrap");
+  const img = $("logo-render");
+  if(url){ img.src = url; wrap.setAttribute("data-empty","0"); }
+  else { img.removeAttribute("src"); wrap.setAttribute("data-empty","1"); }
+}
+
+/* === Logo editável (sem modal, sem botão) === */
+function setupLogoEditing(){
+  const wrap = $("logo-wrap");
+  const file = $("logo-file-input");
+  wrap.addEventListener("click", ()=> file.click());
+  file.addEventListener("change", async ()=>{
+    const f = file.files[0]; if(!f) return;
+    const fd = new FormData(); fd.append("logo", f);
+    const r = await fetch("/api/settings/logo", {method:"POST", body: fd});
+    if(!r.ok){ alert("Falha ao enviar logo."); return; }
+    await loadLogo(); file.value = "";
+  });
+}
+
+/* ===== Clientes ===== */
+async function loadClientes() {
+  const r = await fetch("/api/clientes");
+  const data = await r.json();
+  const sel = $("sel-cliente");
+  sel.innerHTML = `<option value="">— selecione —</option>`;
+  data.forEach(c => {
+    const opt = document.createElement("option");
+    opt.value = c.codigo; opt.textContent = `${c.codigo} — ${c.nome}`;
+    sel.appendChild(opt);
+  });
+}
+function openClienteModal(){
+  showModal("Clientes", `
+    <div class="grid2">
+      <div>
+        <div class="field"><label>Código</label><input id="cli-codigo"/></div>
+        <div class="field"><label>Nome</label><input id="cli-nome"/></div>
+      </div>
+      <div>
+        <div style="font-size:12px; color:#9ca3af; margin-bottom:6px;">Cadastrados</div>
+        <div class="list" id="modal-clientes-list"></div>
+      </div>
+    </div>
+  `, async () => {
+    const c = $("cli-codigo").value.trim();
+    const n = $("cli-nome").value.trim();
+    if(!c || !n) return alert("Preencha código e nome.");
+    const r = await fetch("/api/clientes", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({codigo:c, nome:n})});
+    if(!r.ok){ alert(await r.text()); return; }
+    $("cli-codigo").value = ""; $("cli-nome").value = "";
+    await Promise.all([loadClientes(), renderClientesInModal()]);
+  });
+  renderClientesInModal();
+}
+async function renderClientesInModal(){
+  const box = $("modal-clientes-list"); if(!box) return;
+  const r = await fetch("/api/clientes"); const data = await r.json();
+  box.innerHTML = "";
+  data.forEach(c=>{
+    const row = document.createElement("div"); row.className = "row";
+    row.innerHTML = `
+      <div><strong>${c.codigo}</strong> — ${c.nome}</div>
+      <div>
+        <button onclick="prefillCliente('${c.codigo}','${c.nome.replace(/'/g,"\\'")}')">Editar</button>
+        <button class="danger" onclick="delCliente('${c.codigo}')">Excluir</button>
+      </div>`;
+    box.appendChild(row);
+  });
+}
+function prefillCliente(codigo, nome){
+  $("cli-codigo").value = codigo; $("cli-codigo").setAttribute("readonly","readonly");
+  $("cli-nome").value = nome;
+  $("modal-ok").onclick = async ()=>{
+    const n = $("cli-nome").value.trim(); if(!n) return alert("Informe o nome.");
+    const r = await fetch("/api/clientes/"+encodeURIComponent(codigo), {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify({nome:n})});
+    if(!r.ok){ alert(await r.text()); return; }
+    $("cli-codigo").removeAttribute("readonly"); $("cli-codigo").value=""; $("cli-nome").value="";
+    await Promise.all([loadClientes(), renderClientesInModal()]); $("modal-ok").onclick = defaultModalOK;
+  };
+}
+async function delCliente(codigo){
+  if(!confirm("Excluir cliente "+codigo+"?")) return;
+  const r = await fetch("/api/clientes/"+encodeURIComponent(codigo), {method:"DELETE"});
+  if(!r.ok){ alert("Não foi possível excluir."); return; }
+  await Promise.all([loadClientes(), renderClientesInModal()]);
+}
+
+/* ===== Serviços ===== */
+async function loadServicos() {
+  const r = await fetch("/api/servicos"); const data = await r.json();
+  const sel = $("sel-servico");
+  sel.innerHTML = `<option value="">— selecione —</option>`;
+  data.forEach(s => {
+    const opt = document.createElement("option");
+    opt.value = s.id; opt.textContent = `${s.id} — ${s.nome} (R$ ${money(s.valor_unit)})`;
+    opt.dataset.valor = s.valor_unit; sel.appendChild(opt);
+  });
+  preencheValorUnit();
+}
+function openServicoModal(){
+  showModal("Serviços", `
+    <div class="grid2">
+      <div>
+        <div class="field"><label>Nome</label><input id="srv-nome"/></div>
+        <div class="field"><label>Valor Unitário (R$)</label><input id="srv-valor" type="number" step="0.01" value="0"/></div>
+      </div>
+      <div>
+        <div style="font-size:12px; color:#9ca3af; margin-bottom:6px;">Cadastrados</div>
+        <div class="list" id="modal-servicos-list"></div>
+      </div>
+    </div>
+  `, async () => {
+    const n = $("srv-nome").value.trim(); const v = parseFloat($("srv-valor").value || "0");
+    if(!n || v<=0) return alert("Preencha nome e valor > 0.");
+    const r = await fetch("/api/servicos", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({nome:n, valor_unit:v})});
+    if(!r.ok){ alert(await r.text()); return; }
+    $("srv-nome").value = ""; $("srv-valor").value = "0";
+    await Promise.all([loadServicos(), renderServicosInModal()]);
+  });
+  renderServicosInModal();
+}
+async function renderServicosInModal(){
+  const box = $("modal-servicos-list"); if(!box) return;
+  const r = await fetch("/api/servicos"); const data = await r.json();
+  box.innerHTML = "";
+  data.forEach(s=>{
+    const row = document.createElement("div"); row.className = "row";
+    row.innerHTML = `
+      <div><strong>${s.id}</strong> — ${s.nome} • R$ ${money(s.valor_unit)}</div>
+      <div>
+        <button onclick="prefillServico(${s.id}, '${s.nome.replace(/'/g,"\\'")}', ${s.valor_unit})">Editar</button>
+        <button class="danger" onclick="delServico(${s.id})">Excluir</button>
+      </div>`;
+    box.appendChild(row);
+  });
+}
+function prefillServico(id, nome, valor){
+  $("srv-nome").value = nome; $("srv-valor").value = valor;
+  $("modal-ok").onclick = async ()=>{
+    const n = $("srv-nome").value.trim(); const v = parseFloat($("srv-valor").value || "0");
+    if(!n || v<=0) return alert("Preencha nome e valor > 0.");
+    const r = await fetch("/api/servicos/"+id, {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify({nome:n, valor_unit:v})});
+    if(!r.ok){ alert(await r.text()); return; }
+    $("srv-nome").value = ""; $("srv-valor").value = "0";
+    await Promise.all([loadServicos(), renderServicosInModal()]); $("modal-ok").onclick = defaultModalOK;
+  };
+}
+async function delServico(id){
+  if(!confirm("Excluir serviço "+id+"?")) return;
+  const r = await fetch("/api/servicos/"+id, {method:"DELETE"});
+  if(!r.ok){ alert("Não foi possível excluir."); return; }
+  await Promise.all([loadServicos(), renderServicosInModal()]);
+}
+function preencheValorUnit(){
+  const opt = $("sel-servico").selectedOptions[0];
+  $("valor-unit").value = opt?.dataset?.valor || "0.00"; calcTotal();
+}
+
+/* ===== Modal de ORDENS: filtro + lista ===== */
+async function openListaModal(){
+  showModal("Ordens de Serviço", `
+    <div class="field" style="margin-bottom:8px">
+      <label>Filtrar O.S. por código do cliente</label>
+      <div class="inline">
+        <input id="filtro-cod-cliente" type="text" placeholder="Ex.: 001" oninput="filtrarOrdens()" />
+        <button id="btn-limpar-filtro" style="width:140px; margin-left:8px;">Limpar</button>
+      </div>
+    </div>
+    <div class="list" id="lista-ordens" style="max-height:60vh"></div>
+  `, hideModal);
+
+  // Troca o botão do rodapé para "Fechar"
+  const okBtn = $("modal-ok"); 
+  $("modal-cancel").style.display = "none";
+  okBtn.textContent = "Fechar"; 
+  okBtn.classList.remove("primary");
+ 
+
+  await loadOrdens(); // preenche ORDENS_CACHE e renderiza no modal (se aberto)
+
+  $("btn-limpar-filtro").onclick = ()=>{
+    $("filtro-cod-cliente").value = "";
+    renderOrdens(ORDENS_CACHE);
+  };
+}
+async function loadOrdens(){
+  const r = await fetch("/api/ordens?limit=100");
+  ORDENS_CACHE = await r.json();
+  if (document.getElementById("lista-ordens")) renderOrdens(ORDENS_CACHE);
+}
+function renderOrdens(list){
+  const box = $("lista-ordens"); if(!box) return;
+  box.innerHTML = "";
+  if(!list.length){
+    box.innerHTML = `<div class="row"><div style="color:#9ca3af">Nenhuma O.S. encontrada.</div></div>`;
+    return;
+  }
+  list.forEach(o=>{
+    const row = document.createElement("div"); row.className = "row";
+    row.innerHTML = `
+      <div>
+        <a class="link" href="/os/${o.id}" target="_blank">${o.numero}</a>
+        <div style="font-size:12px; color:#9ca3af;">${o.cliente_codigo} • ${o.servico_nome} • ${o.data_os}</div>
+      </div>
+      <div>R$ ${money(o.total)}</div>
+    `;
+    box.appendChild(row);
+  });
+}
+function filtrarOrdens(){
+  const q = ($("filtro-cod-cliente").value || "").trim().toLowerCase();
+  if(!q){ renderOrdens(ORDENS_CACHE); return; }
+  const out = ORDENS_CACHE.filter(o => String(o.cliente_codigo).toLowerCase().includes(q));
+  renderOrdens(out);
+}
+
+/* ===== Responsável ===== */
+async function loadResponsaveis(){
+  const r = await fetch("/api/responsaveis");
+  const data = await r.json();
+  const sel = $("sel-responsavel");
+  sel.innerHTML = `<option value="">— selecione —</option>`;
+  data.forEach(p => {
+    const opt = document.createElement("option");
+    opt.value = p.id; opt.textContent = `${p.id} — ${p.nome}`;
+    sel.appendChild(opt);
+  });
+}
+function openResponsavelModal(){
+  showModal("Incluir Responsável", `
+    <div class="field"><label>Nome</label><input id="resp-nome"/></div>
+  `, async () => {
+    const n = $("resp-nome").value.trim(); if(!n) return alert("Informe o nome.");
+    const r = await fetch("/api/responsaveis", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({nome:n})});
+    if(!r.ok){ alert("Erro ao incluir."); return; }
+    hideModal(); loadResponsaveis();
+  });
+}
+
+/* ===== O.S. ===== */
+function calcTotal(){
+  const vu = parseFloat($("valor-unit").value || "0");
+  const q  = parseInt($("quantidade").value || "0", 10);
+  $("valor-total").value = money((vu*q)||0);
+}
+async function saveOS({openAfter=true, addMore=false}={}){
+  const cliente = $("sel-cliente").value;
+  const servico = parseInt($("sel-servico").value || "0",10);
+  const vu      = parseFloat($("valor-unit").value || "0");
+  const qtd     = parseInt($("quantidade").value || "0",10);
+  const total   = parseFloat($("valor-total").value || "0");
+  const data_os = $("data-os").value;
+  const desc    = $("descricao").value;
+  const respVal = $("sel-responsavel").value;
+
+  if(!cliente) return alert("Selecione o cliente.");
+  if(!servico) return alert("Selecione o serviço.");
+  if(!respVal) return alert("Selecione o responsável.");
+  if(vu<=0 || qtd<=0) return alert("Valor unitário e quantidade devem ser > 0.");
+  if(!data_os) return alert("Informe a data.");
+
+  const payload = {
+    cliente_codigo: cliente, servico_id: servico, valor_unit: vu,
+    quantidade: qtd, total: total, data_os: data_os,
+    descricao: desc, responsavel_id: parseInt(respVal,10)
+  };
+  const r = await fetch("/api/ordens", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload)});
+  if(!r.ok){ alert(await r.text()); return; }
+  const {id} = await r.json();
+  await loadOrdens();
+
+  if(openAfter && confirm("O.S. gravada! Deseja abrir para imprimir?")){
+    window.open(`/os/${id}`, "_blank");
+  }
+  if(addMore){
+    $("descricao").value = ""; $("quantidade").value = "1"; calcTotal(); $("sel-servico").focus();
+  }
+}
+
+/* ===== Modal infra ===== */
+let defaultModalOK = null;
+function showModal(title, bodyHTML, onOk){
+  $("modal-title").innerText = title;
+  $("modal-body").innerHTML = bodyHTML;
+  $("modal-backdrop").style.display = "flex";
+  defaultModalOK = onOk; $("modal-ok").onclick = onOk;
+}
+function hideModal(){
+  $("modal-backdrop").style.display = "none";
+  if(defaultModalOK){ $("modal-ok").onclick = defaultModalOK; }
+  $("modal-cancel").style.display = "";     // mostra novamente
+  $("modal-ok").textContent = "Salvar";     // volta o rótulo
+  $("modal-ok").classList.add("primary");   // volta o destaque
+}
+$("modal-cancel").onclick = hideModal;
+
+/* ===== Binds ===== */
+$("btn-cliente").onclick = openClienteModal;
+$("btn-servico").onclick = openServicoModal;
+$("btn-responsavel").onclick = openResponsavelModal;
+$("btn-listar").onclick = openListaModal;          /* <- este era o que faltava */
+$("btn-gravar").onclick = ()=> saveOS({openAfter:true, addMore:false});
+$("btn-gravar-mais").onclick = ()=> saveOS({openAfter:false, addMore:true});
+
+loadAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+/* Overlay e container */
+.dados-modal-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.dados-modal-box {
+  width: 85vw;
+  max-width: 1200px;
+  height: 90vh;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Header com tema azul (diferente do Acessos) */
+.dados-modal-box .modal-header {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #fff;
+  padding: 24px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+}
+
+.header-info { display: flex; align-items: center; gap: 16px; }
+.header-icon {
+  font-size: 28px;
+  background: rgba(255,255,255,0.15);
+  width: 50px; height: 50px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.btn-fechar {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: white; border-radius: 50%;
+  width: 40px; height: 40px; cursor: pointer;
+  transition: all .3s ease; display: flex; align-items:center; justify-content:center;
+}
+.btn-fechar:hover { background: rgba(255,255,255,0.25); transform: rotate(90deg); }
+
+/* Corpo em UMA ÚNICA ÁREA (override específico deste modal) */
+.dados-modal-box .modal-body {
+  display: block;          /* remove qualquer layout em colunas herdado */
+  background: #fff;
+  padding: 24px;
+  flex: 1;
+}
+
+/* Área com scroll suave */
+.conteudo-unico {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Placeholder temporário */
+.placeholder-unico {
+  height: 100%;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  color: #6b7280;
+}
+.placeholder-unico i { font-size: 22px; opacity: 0.7; }
+
+/* Estrutura da área única */
+.dados-wrap { display: flex; flex-direction: column; gap: 16px; }
+.secao { border: 1px solid #e5e8f0; border-radius: 10px; padding: 12px; background: #fff; }
+.secao-titulo { font-weight: 600; margin-bottom: 8px; display:flex; align-items:center; gap:8px; color:#374151; }
+.campo-label { display:block; font-weight:600; margin-bottom:4px; color:#374151; font-size:12px; }
+.muted { color:#9ca3af; }
+
+/* Chips de contatos */
+.contatos-list { display:flex; flex-wrap:wrap; gap:6px; min-height: 32px; align-items:center; }
+.chip { background:#f3f4f6; border:1px solid #e5e7eb; padding:4px 8px; border-radius:999px; font-size:12px; color:#374151; }
+
+/* Status */
+.status-pill { margin-top: 4px; }
+.pill { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; font-weight:600; font-size:12px; border:1px solid; }
+.pill-ok { background:#ecfdf5; color:#065f46; border-color:#10b981; }
+.pill-bad { background:#fef2f2; color:#991b1b; border-color:#ef4444; }
+
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.btn-editar-header{
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.25);
+  color:#fff; border-radius:8px; padding:8px 12px; cursor:pointer;
+  transition: all .2s ease; display:inline-flex; align-items:center; gap:6px;
+}
+.btn-editar-header:hover{ background: rgba(255,255,255,0.25); transform: translateY(-1px); }
+
+/* Responsividade */
+@media (max-width: 1200px) { .dados-modal-box { width: 90vw; } }
+@media (max-width: 768px)  { .dados-modal-box { width: 100vw; border-radius: 0; height: 100vh; } }

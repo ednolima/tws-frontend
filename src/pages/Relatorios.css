@@ -1,0 +1,163 @@
+.relatorios-container {
+  padding: 32px;
+  background: #f8f9fa;
+}
+
+.titulo-principal {
+  font-size: 1.8rem;
+  margin-bottom: 8px;
+  font-weight: bold;
+  color: #333;
+}
+
+.descricao-principal {
+  display: block;
+  font-size: 1rem;
+  font-weight: 400;
+  margin-top: 6px;
+  color: #555;
+}
+
+.bloco-relatorio {
+  background: #fff;
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-top: 24px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  border-top: 3px solid #fb8524;
+}
+
+.titulo-bloco {
+  font-size: 1.2rem;
+  font-weight: bold;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.laranja {
+  color: #fb8524;
+}
+
+.label-busca {
+  display: block;
+  margin-top: 12px;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+.btn-laranja {
+  margin-top: 16px;
+  background-color: #fb8524;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: background 0.3s;
+}
+
+.btn-laranja:hover {
+  background-color: #ea580c;
+}
+/* ADICIONE NO SEU RELATORIOS.CSS: */
+
+/* Container da busca */
+.busca-container {
+  position: relative;
+  width: 100%;
+}
+
+.input-busca-cliente {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: border-color 0.3s ease;
+}
+
+.input-busca-cliente:focus {
+  outline: none;
+  border-color: #fb8524;
+  box-shadow: 0 0 0 3px rgba(251, 133, 36, 0.1);
+}
+
+/* Dropdown de clientes */
+.dropdown-clientes {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.item-cliente {
+  padding: 12px;
+  cursor: pointer;
+  border-bottom: 1px solid #f3f4f6;
+  transition: background-color 0.2s ease;
+}
+
+.item-cliente:hover {
+  background-color: #fef3e2;
+}
+
+.item-cliente:last-child {
+  border-bottom: none;
+}
+
+.item-cliente strong {
+  color: #fb8524;
+  margin-right: 8px;
+}
+
+.item-cliente small {
+  display: block;
+  color: #6b7280;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+/* Botões desabilitados */
+.btn-laranja:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background-color: #d1d5db;
+}
+
+.btn-laranja:disabled:hover {
+  background-color: #d1d5db;
+  transform: none;
+}
+/* Tabela de Acessos – garantir quebra de linha na 1ª coluna (Descrição) */
+.t-acessos { 
+  table-layout: fixed;   /* fixa as larguras para permitir wrap */
+  width: 100%;
+}
+
+.t-acessos th:nth-child(1),
+.t-acessos td:nth-child(1) {
+  width: 45%;            /* ajuste fino se quiser 40–50% */
+  white-space: normal;   /* permite múltiplas linhas */
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  vertical-align: top;   /* mantém alinhado ao topo */
+}

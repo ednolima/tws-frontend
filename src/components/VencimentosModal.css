@@ -1,0 +1,739 @@
+/* ANIMAÇÕES */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInFromRight {
+  from { 
+    opacity: 0;
+    transform: translateX(100px);
+  }
+  to { 
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* MODAL BASE */
+.vencimentos-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding-top: 40px;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.vencimentos-modal-box {
+  width: 85vw;
+  height: calc(100vh - 80px);
+  background: white;
+  border-radius: 20px 0 0 20px;
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: slideInFromRight 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* FORÇAR TEMA VERDE - VENCIMENTOS */
+.vencimentos-modal-box .modal-header {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+  box-shadow: 0 4px 20px rgba(5, 150, 105, 0.3) !important;
+}
+
+/* HEADER ELEGANTE */
+.modal-header {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  color: white;
+  padding: 24px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 20px rgba(5, 150, 105, 0.3);
+}
+
+.header-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-icon {
+  font-size: 28px;
+  background: rgba(255, 255, 255, 0.15);
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-info h3 {
+  margin: 0 0 4px 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.cliente-codigo {
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
+
+.btn-fechar {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-fechar:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: rotate(90deg);
+}
+
+/* CONTEÚDO DO MODAL */
+.modal-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 24px;
+}
+
+/* FILTROS */
+.filtros-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 16px 20px;
+  background: #f0fdf4;
+  border-radius: 12px;
+  border: 1px solid #bbf7d0;
+}
+
+.filtro-status {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filtro-status label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: #374151;
+  font-size: 14px;
+}
+
+.select-filtro {
+  padding: 8px 12px;
+  border: 2px solid #bbf7d0;
+  border-radius: 8px;
+  font-size: 14px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 200px;
+}
+
+.select-filtro:focus {
+  outline: none;
+  border-color: #059669;
+  box-shadow: 0 0 0 0.2rem rgba(5, 150, 105, 0.15);
+}
+
+.info-totais {
+  display: flex;
+  gap: 24px;
+}
+
+.total-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 16px;
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+}
+
+.total-numero {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #374151;
+}
+
+.total-label {
+  font-size: 12px;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.total-item.vencidos .total-numero {
+  color: #dc2626;
+}
+
+.total-item.proximos .total-numero {
+  color: #f59e0b;
+}
+
+/* LISTA DE VENCIMENTOS */
+.lista-vencimentos {
+  flex: 1;
+  overflow-y: auto;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+}
+
+.nenhum-resultado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  color: #9ca3af;
+  text-align: center;
+}
+
+.nenhum-resultado p {
+  margin: 12px 0 0 0;
+  font-size: 14px;
+}
+
+/* TABELA DE VENCIMENTOS */
+.tabela-vencimentos {
+  width: 100%;
+}
+
+.tabela-header {
+  display: grid;
+  grid-template-columns: 200px 300px 150px 130px 180px 120px 80px;
+  gap: 16px;
+  padding: 16px 20px;
+  background: #f9fafb;
+  border-bottom: 2px solid #e5e7eb;
+  font-weight: 600;
+  font-size: 13px;
+  color: #374151;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.tabela-linha {
+  display: grid;
+  grid-template-columns: 200px 300px 150px 130px 180px 120px 80px;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f3f4f6;
+  transition: all 0.3s ease;
+  animation: slideUp 0.3s ease-out;
+}
+
+.tabela-linha:hover {
+  background: #f9fafb;
+}
+
+.tabela-linha.status-vencido {
+  background: rgba(254, 242, 242, 0.5);
+  border-left: 4px solid #dc2626;
+}
+
+.tabela-linha.status-proximo {
+  background: rgba(255, 251, 235, 0.5);
+  border-left: 4px solid #f59e0b;
+}
+
+.tabela-linha.status-em-dia {
+  background: rgba(240, 253, 244, 0.5);
+  border-left: 4px solid #059669;
+}
+
+/* COLUNAS */
+.cliente-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.cliente-info strong {
+  font-size: 14px;
+  color: #1f2937;
+  margin-bottom: 2px;
+}
+
+.cliente-codigo-pequeno {
+  font-size: 11px;
+  color: #6b7280;
+  background: #f3f4f6;
+  padding: 2px 6px;
+  border-radius: 4px;
+  align-self: flex-start;
+}
+
+.documento-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.documento-info svg {
+  color: #6b7280;
+  flex-shrink: 0;
+}
+
+.documento-info span {
+  font-size: 12px;
+  color: #4b5563;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tipo-badge {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  display: inline-block;
+}
+
+.tipo-badge[data-categoria="certificados"] {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.tipo-badge[data-categoria="rh/folha"] {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.tipo-badge[data-categoria="jurídico"] {
+  background: #f3e8ff;
+  color: #7c3aed;
+}
+
+.tipo-badge[data-categoria="contábil"] {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.status-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.status-badge.status-em-dia {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-badge.status-vencido {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.status-badge.status-proximo {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.dias-restantes {
+  font-size: 13px;
+  font-weight: 600;
+  color: #059669;
+}
+
+.dias-restantes.negativo {
+  color: #dc2626;
+}
+
+.dias-restantes.atencao {
+  color: #f59e0b;
+}
+
+/* AÇÕES E EDIÇÃO */
+.input-data-edicao {
+  padding: 4px 8px;
+  border: 2px solid #059669;
+  border-radius: 4px;
+  font-size: 12px;
+  width: 110px;
+}
+
+.acoes-edicao {
+  display: flex;
+  gap: 4px;
+}
+
+.btn-editar-vencimento,
+.btn-salvar-edicao,
+.btn-cancelar-edicao {
+  border: 1px solid;
+  border-radius: 4px;
+  padding: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+}
+
+.btn-editar-vencimento {
+  background: #e0f2fe;
+  border-color: #0ea5e9;
+  color: #0c4a6e;
+}
+
+.btn-editar-vencimento:hover {
+  background: #bae6fd;
+  transform: scale(1.05);
+}
+
+.btn-salvar-edicao {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+}
+
+.btn-salvar-edicao:hover {
+  background: #bbf7d0;
+  transform: scale(1.05);
+}
+
+.btn-cancelar-edicao {
+  background: #fef2f2;
+  border-color: #ef4444;
+  color: #dc2626;
+}
+
+.btn-cancelar-edicao:hover {
+  background: #fecaca;
+  transform: scale(1.05);
+}
+
+/* TOAST NOTIFICATIONS */
+.toast-sucesso {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+  padding: 16px 24px;
+  border-radius: 10px;
+  font-weight: 500;
+  font-size: 14px;
+  box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+  z-index: 10000;
+  animation: slideUp 0.3s ease-out;
+}
+
+/* SCROLLBAR PERSONALIZADA */
+.lista-vencimentos::-webkit-scrollbar {
+  width: 6px;
+}
+
+.lista-vencimentos::-webkit-scrollbar-track {
+  background: #f1f3f4;
+  border-radius: 10px;
+}
+
+.lista-vencimentos::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #059669, #047857);
+  border-radius: 10px;
+}
+
+.lista-vencimentos::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #047857, #065f46);
+}
+
+/* RESPONSIVIDADE */
+@media (max-width: 768px) {
+  .cards-filtro-container {
+    gap: 8px;
+  }
+  
+  .card-filtro {
+    min-width: 120px;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  
+  .card-icon {
+    font-size: 18px;
+  }
+  
+  .card-numero {
+    font-size: 16px;
+  }
+  
+  .card-label {
+    font-size: 9px;
+  }
+}
+
+
+
+@media (max-width: 1400px) {
+  .vencimentos-modal-box {
+    width: 95vw;
+  }
+  
+  .tabela-header,
+  .tabela-linha {
+    grid-template-columns: 180px 250px 120px 110px 150px 100px 70px;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .filtros-container {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+  
+  .info-totais {
+    justify-content: center;
+  }
+  
+  .tabela-header,
+  .tabela-linha {
+    grid-template-columns: 150px 200px 100px 100px 130px 80px 60px;
+    gap: 8px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .vencimentos-modal-box {
+    width: 100vw;
+    border-radius: 0;
+    height: 100vh;
+  }
+  
+  .modal-content {
+    padding: 16px;
+  }
+  
+  .header-info {
+    gap: 12px;
+  }
+  
+  .header-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+  
+  .modal-header {
+    padding: 20px 24px;
+  }
+  
+  .tabela-vencimentos {
+    overflow-x: auto;
+  }
+}
+
+/* CARDS DE FILTRO */
+.cards-filtro-container {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+
+.card-filtro {
+  background: white;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 12px 16px;
+  min-width: 140px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+
+
+.card-filtro:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.card-filtro.ativo {
+  border-color: #059669;
+  background: #f0fdf4;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.15);
+}
+
+.card-icon {
+  font-size: 20px;
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+.card-info {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-numero {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  color: #374151;
+  margin-bottom: 2px;
+  line-height: 1;
+}
+
+.card-label {
+  font-size: 10px;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+
+/* CORES ESPECÍFICAS DOS CARDS */
+.card-filtro.vencidos {
+  border-color: #fca5a5;
+}
+
+.card-filtro.vencidos.ativo {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+.card-filtro.vencidos .card-numero {
+  color: #dc2626;
+}
+
+.card-filtro.proximos-15 {
+  border-color: #fed7aa;
+}
+
+.card-filtro.proximos-15.ativo {
+  border-color: #f59e0b;
+  background: #fffbeb;
+}
+
+.card-filtro.proximos-15 .card-numero {
+  color: #f59e0b;
+}
+
+.card-filtro.proximos-30 {
+  border-color: #bfdbfe;
+}
+
+.card-filtro.proximos-30.ativo {
+  border-color: #3b82f6;
+  background: #eff6ff;
+}
+
+.card-filtro.proximos-30 .card-numero {
+  color: #3b82f6;
+}
+
+.card-filtro.em-dia {
+  border-color: #bbf7d0;
+}
+
+.card-filtro.em-dia.ativo {
+  border-color: #059669;
+  background: #f0fdf4;
+}
+
+.card-filtro.em-dia .card-numero {
+  color: #059669;
+}
+
+/* RESPONSIVIDADE PARA CARDS */
+@media (max-width: 768px) {
+  .cards-filtro-container {
+    gap: 12px;
+  }
+  
+  .card-filtro {
+    min-width: 100px;
+    padding: 12px;
+  }
+  
+  .card-icon {
+    font-size: 20px;
+  }
+  
+  .card-numero {
+    font-size: 20px;
+  }
+  
+  .card-label {
+    font-size: 11px;
+  }
+}
+
+/* Quebra de linha no campo DOCUMENTO (sem afetar o restante) */
+.documento-info span {
+  white-space: normal !important;  /* permite múltiplas linhas */
+  overflow: visible;               /* libera o conteúdo */
+  text-overflow: clip;             /* remove ellipsis */
+  word-break: break-word;          /* quebra palavras longas */
+  overflow-wrap: anywhere;         /* força quebra se necessário */
+}
+
+/* Quebra de linha apenas no DOCUMENTO */
+.documento-info .quebra-documento {
+  white-space: normal !important;  /* sobrescreve o nowrap existente */
+  overflow: visible;
+  text-overflow: clip;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
